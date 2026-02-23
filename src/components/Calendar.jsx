@@ -27,6 +27,7 @@ const Calendar = ({ habits, selectedDate, onDateSelect }) => {
         {format(currentDate, "MMMM yyyy")}
       </h3>
 
+      {/* Week days header - keys are fine */}
       <div className='grid grid-cols-7 gap-2 mb-2'>
         {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
           <div
@@ -38,15 +39,17 @@ const Calendar = ({ habits, selectedDate, onDateSelect }) => {
         ))}
       </div>
 
+      {/* Calendar days - improved keys */}
       <div className='grid grid-cols-7 gap-2'>
         {days.map((day) => {
           const dayHabits = getHabitsForDate(day);
           const isCurrentMonth = isSameMonth(day, currentDate);
           const isSelected = selectedDate && isSameDay(day, selectedDate);
+          const dateKey = format(day, "yyyy-MM-dd"); // More readable unique key
 
           return (
             <div
-              key={day.toString()}
+              key={dateKey}  // ✅ Better key format
               onClick={() => onDateSelect(day)}
               className={`p-2 rounded-lg cursor-pointer transition-colors ${
                 isSelected
@@ -62,12 +65,15 @@ const Calendar = ({ habits, selectedDate, onDateSelect }) => {
                 <div className='flex justify-center space-x-1'>
                   {dayHabits.slice(0, 3).map((habit) => (
                     <div
-                      key={habit.id}
+                      key={`${habit.id}-${dateKey}`}  // ✅ Combined key (habit + date)
                       className={`w-2 h-2 rounded-full ${habit.color}`}
+                      title={habit.name}
                     ></div>
                   ))}
                   {dayHabits.length > 3 && (
-                    <span className='text-xs'>+{dayHabits.length - 3}</span>
+                    <span key={`more-${dateKey}`} className='text-xs'>
+                      +{dayHabits.length - 3}
+                    </span>
                   )}
                 </div>
               )}
